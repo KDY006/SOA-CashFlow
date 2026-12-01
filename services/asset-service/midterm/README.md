@@ -1,7 +1,6 @@
-# Asset Service (C#)
+# Asset Service Giữa kỳ (C# thuần)
 
-- **Phụ trách:** Thành viên 3
-- **Công nghệ:** C# (Bản giữa kỳ: C# Native HttpListener / Bản cuối kỳ: ASP.NET Core Web API)
+- **Công nghệ:** C# trên .NET 10, dùng `HttpListener` và driver `MySql.Data`.
 - **Cơ sở dữ liệu:** MySQL (`asset_db` trên port 3306)
 - **Port phục vụ:** `8083`
 
@@ -13,6 +12,9 @@
 - `GET /api/assets/net-worth` - Tính toán tổng giá trị tài sản ròng (Net worth)
 
 ## Chạy Local
+
+Cài .NET 10 SDK và nạp [`../db/init-asset-db.sql`](../db/init-asset-db.sql) vào MySQL. Chạy lệnh sau tại thư mục này. Nếu MySQL dùng cấu hình khác mặc định, đặt biến `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` và `DB_PASSWORD` trước khi chạy.
+
 ```bash
 dotnet run
 ```

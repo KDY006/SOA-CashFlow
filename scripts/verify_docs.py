@@ -71,7 +71,6 @@ VALID_MEMBER_DIAGRAMS = [
     ROOT / "docs/diagrams/erd-transaction-budget.md",
     ROOT / "docs/diagrams/image.png",
     ROOT / "docs/diagrams/useccase-erd-analyticsservice.png",
-    ROOT / "docs/diagrams/erd_overall.png",
 ]
 
 EXPECTED_MEMBERS = [
@@ -742,8 +741,6 @@ def check_cited_paths(doc_paths: List[Path], report: AuditReport) -> None:
         ".env.example",
         "start-services.ps1",
         "run-frontend.bat",
-        "plan-gk.md",
-        "plan-ck.md",
     )
     # Known illustrative/placeholder/non-existent paths mentioned explicitly as negative/roadmap/external examples
     ignored_exact = {

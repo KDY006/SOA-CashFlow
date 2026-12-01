@@ -1,7 +1,6 @@
 <?php
 /**
- * Đăng nhập - Phong cách Apple & Stripe Luxury FinTech nguyên bản của TDTU iBanking
- * Tương thích 100% với CSS gốc 3654 dòng của user.
+ * Trang đăng nhập CashFlow.
  */
 require_once __DIR__ . '/includes/config.php';
 

@@ -3,7 +3,7 @@
 > **Môn học:** Kiến trúc Hướng Dịch vụ (SOA) — Trường Đại học Tôn Đức Thắng (TDTU)  
 > **Kiến trúc:** 6 Microservices (6 ngôn ngữ độc lập) + API Gateway + Frontend Web PHP  
 > **Hạ tầng CSDL & Broker:** 5 MySQL 8.0 (Database-per-Service) + 1 Redis 7  
-> **Hai phiên bản đầy đủ:** Giữa kỳ (**100% Native Code**) & Cuối kỳ (**Full Frameworks**)
+> **Hai phiên bản:** Giữa kỳ (code thuần, dùng thư viện chuẩn và driver CSDL) và Cuối kỳ (framework cho cả 6 microservice)
 
 ---
 
@@ -13,6 +13,8 @@ Vui lòng chọn đúng hướng dẫn theo giai đoạn bạn muốn chạy và
 
 - 📘 **[readme_giuaky.md](readme_giuaky.md)** — Hướng dẫn chi tiết **Bản Giữa kỳ (Midterm — 100% Native Code)** (`docker-compose.midterm.yml`, chạy Local `start-services.ps1`, Hybrid, thủ công từng Terminal, kiểm thử & xem CSDL).
 - 🚀 **[readme_cuoiky.md](readme_cuoiky.md)** — Hướng dẫn chi tiết **Bản Cuối kỳ (Final — Full Frameworks)** (`docker-compose.final.yml` / `docker-compose.yml`, Spring Boot 3.5, Laravel 12, ASP.NET Core 8, FastAPI, Go Gin, Express + Socket.io + OTP, demo Concurrency & OTP).
+
+Báo cáo Giữa kỳ ([Markdown](docs/reports/Bao-Cao-Giua-Ky.md), [Word](docs/reports/Bao_Cao_SOA_Gki.docx)) và Cuối kỳ ([Markdown](docs/reports/Bao-Cao-Cuoi-Ky.md), [Word](docs/reports/Bao_cao_SOA_ck.docx)) nằm trong [`docs/reports/`](docs/reports/).
 
 ---
 
@@ -123,7 +125,8 @@ SOA-CashFlow/
 │   └── reports/                        # Tài liệu báo cáo & slide
 ├── scripts/
 │   ├── concurrency-test-k6.js          # Script kiểm thử tải k6
-│   └── seed-data.sql                   # Dữ liệu mẫu tổng hợp
+│   ├── seed-data.sql                   # Dữ liệu mẫu tổng hợp
+│   └── verify_docs.py                 # Kiểm tra tài liệu và sơ đồ
 │
 ├── docker-compose.midterm.yml          # Docker Compose Giữa kỳ (13 containers - Native)
 ├── docker-compose.final.yml            # Docker Compose Cuối kỳ (13 containers - Frameworks)
@@ -152,9 +155,12 @@ SOA-CashFlow/
 
 > Lưu ý: Bản Giữa kỳ và Bản Cuối kỳ dùng chung dải cổng `8080–8086`, nên chỉ chạy **1 phiên bản tại một thời điểm** (dừng bản này trước khi bật bản kia).
 
+Compose có sẵn giá trị mặc định để chạy demo. Để đổi cổng hoặc cấu hình, đặt các biến được liệt kê trong file Compose tương ứng qua môi trường shell hoặc `.env` ở thư mục gốc. Mẫu `.env.example` trong từng service dành cho hướng dẫn chạy local của service đó.
+
 ### Chạy bản Cuối kỳ (Full Frameworks — Mặc định)
 ```powershell
 docker compose -f docker-compose.final.yml up -d --build
+# Có thể dùng docker compose up -d --build vì Compose mặc định chọn bản Cuối kỳ.
 # Kiểm tra sức khỏe toàn bộ 6 microservices:
 curl.exe http://localhost:8080/health/services
 ```

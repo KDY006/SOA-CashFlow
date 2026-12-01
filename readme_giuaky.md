@@ -53,7 +53,7 @@ Bản Giữa kỳ chạy **13 containers** trên mạng Docker nội bộ `cashf
   - **PHP 8.1+** (hoặc XAMPP) để chạy giao diện Frontend Web cổng `3000`.
 - **Nếu dùng Cách 2 / Cách 4 (Chạy Local không cần Docker):**
   - **XAMPP** (PHP 8.2 + MySQL 8.0/MariaDB cổng `3306`, tài khoản `root` / `root_password`).
-  - **Node.js 20**, **Python 3.11+**, **JDK 17 + Maven**, **.NET 10 SDK**, **Go 1.22** (hoặc dùng thư mục toolchain portable `.tools/` đi kèm với `start-services.ps1`).
+  - **Node.js 20**, **Python 3.11+**, **JDK 17 + Maven**, **.NET 10 SDK**, **Go 1.22**. Nếu dùng `start-services.ps1`, chuẩn bị toolchain portable trong `.tools/` (thư mục này không có sẵn khi clone repo).
 - **Tùy chọn kiểm thử tự động:** `newman` (Node.js), `k6`.
 
 ---
@@ -123,14 +123,15 @@ Cách này dành cho máy Windows **không cài Docker** nhưng có sẵn **XAMP
 ### Bước 1: Chuẩn bị MySQL trên XAMPP
 1. Mở **XAMPP Control Panel** $\rightarrow$ bấm **Start** cho **MySQL** (cổng `3306`).
 2. Đảm bảo tài khoản MySQL là `root` với mật khẩu `root_password` (hoặc chỉnh biến `$env:DB_PASSWORD` ở dòng 44 trong `start-services.ps1`).
-3. Nạp 5 file SQL khởi tạo CSDL (chạy 1 lần duy nhất):
+3. Mở PowerShell tại thư mục gốc dự án và nạp 5 file SQL khởi tạo CSDL (chạy 1 lần duy nhất):
 ```powershell
-C:\xampp\mysql\bin\mysql.exe -uroot -proot_password < services\auth-service\db\init-auth-db.sql
-C:\xampp\mysql\bin\mysql.exe -uroot -proot_password < services\transaction-service\db\init-transaction-db.sql
-C:\xampp\mysql\bin\mysql.exe -uroot -proot_password < services\asset-service\db\init-asset-db.sql
-C:\xampp\mysql\bin\mysql.exe -uroot -proot_password -e "CREATE DATABASE IF NOT EXISTS analytics_db;"
-C:\xampp\mysql\bin\mysql.exe -uroot -proot_password analytics_db < services\analytics-service\db\init-analytics-db.sql
-C:\xampp\mysql\bin\mysql.exe -uroot -proot_password < services\integration-service\db\init-integration-db.sql
+$mysql = 'C:\xampp\mysql\bin\mysql.exe'
+& $mysql -uroot -proot_password -e 'source services/auth-service/db/init-auth-db.sql'
+& $mysql -uroot -proot_password -e 'source services/transaction-service/db/init-transaction-db.sql'
+& $mysql -uroot -proot_password -e 'source services/asset-service/db/init-asset-db.sql'
+& $mysql -uroot -proot_password -e 'CREATE DATABASE IF NOT EXISTS analytics_db;'
+& $mysql -uroot -proot_password analytics_db -e 'source services/analytics-service/db/init-analytics-db.sql'
+& $mysql -uroot -proot_password -e 'source services/integration-service/db/init-integration-db.sql'
 ```
 
 ### Bước 2: Chạy script khởi động toàn bộ hệ thống

@@ -1,6 +1,6 @@
 # Transaction & Budget — Cuối kỳ Laravel
 
-Laravel 12, PHP 8.2+, MySQL 8; SQLite dùng cho chạy thử và kiểm thử. Bản Native giữa kỳ vẫn nằm ở `../src`.
+Laravel 12, PHP 8.2+, MySQL 8. SQLite dùng cho chạy thử và kiểm thử. Mã nguồn PHP thuần Giữa kỳ nằm trong [`../midterm/`](../midterm/).
 
 ## Chức năng
 
@@ -8,7 +8,7 @@ Laravel 12, PHP 8.2+, MySQL 8; SQLite dùng cho chạy thử và kiểm thử. B
 - CRUD giao dịch INCOME/EXPENSE, lọc ngày/danh mục/loại, phân trang limit/offset.
 - Số dư = tổng thu − tổng chi, tính từ sổ giao dịch nên phản ánh ngay khi thêm/sửa/xóa/đổi loại. Số dư đầu bằng 0, cho phép âm. Đây là số dư tổng của người dùng, chưa đồng bộ tài khoản ngân hàng hoặc Asset Service.
 - Ngân sách MONTHLY/QUARTERLY tự xác định ngày đầu/cuối tháng hoặc quý từ start_date. Không trùng danh mục + loại kỳ + ngày đầu kỳ; cho phép ngân sách tháng và quý cùng tồn tại.
-- Tiến độ SAFE (<80%), WARNING (80% đến dưới 100%), EXCEEDED (từ 100%), trả tiền đã chi/còn lại/vượt mức và tỷ lệ. Tính cả ngày cuối kỳ. Cảnh báo trả trong JSON, chưa gửi qua Notification Service.
+- Tiến độ SAFE (<80%), WARNING (80% đến dưới 100%), EXCEEDED (từ 100%), trả tiền đã chi/còn lại/vượt mức và tỷ lệ. Tính cả ngày cuối kỳ. Khi thêm hoặc sửa giao dịch chạm ngưỡng, API trả cảnh báo trong JSON. Nếu có cấu hình `NOTIFICATION_SERVICE_URL`, service cũng gửi sự kiện `BUDGET_ALERT` sau khi lưu giao dịch.
 - Tiền dương, tối đa 13 chữ số nguyên và 2 chữ số thập phân; MySQL DECIMAL và PHP BCMath. Mọi thay đổi giao dịch trả lại số dư và tiến độ ngân sách.
 
 ## Chạy local trên Windows

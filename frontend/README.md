@@ -9,15 +9,15 @@ Yêu cầu: PHP ≥ 8.1 có extension `curl`. API Gateway và các service phả
 
 ```powershell
 # từ thư mục gốc của repo
-php -S 127.0.0.1:3000 -t frontend
-# XAMPP: & "C:\xampp\php\php.exe" -S 127.0.0.1:3000 -t frontend
+php -S 127.0.0.1:3000 -t frontend frontend/router.php
+# XAMPP: & "C:\xampp\php\php.exe" -S 127.0.0.1:3000 -t frontend frontend/router.php
 ```
 
 Mở http://localhost:3000 và đăng nhập bằng tài khoản demo: `admin / password123` hoặc `member1 / password123`.
 
 | Biến môi trường        | Mặc định                | Ý nghĩa                                   |
 |------------------------|-------------------------|-------------------------------------------|
-| `GATEWAY_URL`          | `http://localhost:8080` | API Gateway                               |
+| `GATEWAY_URL`          | `http://127.0.0.1:8080` | API Gateway                               |
 | `NOTIFICATION_SSE_URL` | `http://localhost:8086` | Notification Service (SSE realtime trực tiếp) |
 
 ## Các trang

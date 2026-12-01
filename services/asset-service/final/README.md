@@ -1,12 +1,10 @@
 # Asset & Investment Service — Final (ASP.NET Core)
 
-Nâng cấp từ Native C# sang ASP.NET Core 8 Web API + EF Core 8/Pomelo + MySQL 8. Giữ nguyên `midterm/` và `../db/` để so sánh. Các endpoint và trường JSON cũ được duy trì; thêm định giá, lịch sử, lịch trả góp và tổng hợp đầu tư. Không cần frontend mới.
+Nâng cấp từ [C# thuần Giữa kỳ](../midterm/) sang ASP.NET Core 8 Web API, EF Core 8/Pomelo và MySQL 8. Bản Cuối kỳ bổ sung định giá, lịch sử giá trị, lịch trả góp và tổng hợp đầu tư.
 
 ## 1. Chạy bằng Docker (từ gốc SOA-CashFlow)
 
 ```powershell
-# Nếu chưa có .env: Copy-Item .env.example .env
-# Kiểm tra JWT_SECRET / AUTH_JWT_SECRET đồng nhất (ít nhất 32 bytes).
 docker compose -f docker-compose.final.yml config --quiet
 docker compose -f docker-compose.final.yml up -d --build asset-service
 docker compose -f docker-compose.final.yml logs -f asset-service
@@ -17,7 +15,7 @@ docker compose -f docker-compose.final.yml logs -f asset-service
 - Swagger: http://localhost:8083/swagger/index.html
 - API Gateway: http://localhost:8080 (khi chạy hệ thống chung).
 
-Cấu hình `docker-compose.final.yml` sử dụng image riêng, port host chỉ bind loopback; Auth/Gateway/Asset dùng chung JWT secret. Để login và demo qua Gateway, khởi chạy Auth và Gateway theo cấu hình nhóm (`docker compose -f docker-compose.final.yml up -d --build`); các service khác vẫn ở trạng thái từ ZIP gốc, có thể cần nhóm sửa lỗi riêng. Không dùng `docker-compose.yml` hoặc `docker-compose.midterm.yml` để chạy phiên bản mới.
+Compose dùng sẵn một `JWT_SECRET` chung cho Auth, Gateway và Asset. Nếu tùy chỉnh cho bản Cuối kỳ, đặt cùng giá trị dài ít nhất 32 byte. Để đăng nhập và demo qua Gateway, chạy toàn bộ stack bằng `docker compose up -d --build` tại thư mục gốc.
 
 ## 2. Chạy local và test
 
@@ -29,7 +27,6 @@ $env:JWT_SECRET='cashflow-auth-midterm-development-secret-key' # chỉ dùng dem
 $env:ASPNETCORE_URLS='http://localhost:8083'
 dotnet restore AssetService.csproj
 dotnet build AssetService.csproj
-dotnet test Tests/AssetService.Tests.csproj
 dotnet run --project AssetService.csproj
 ```
 
@@ -50,7 +47,3 @@ Chi tiết request/response và status: [docs/api.md](docs/api.md). Import [docs
 - Danh mục đầu tư: cost = quantity × buy_price; market value = quantity × current_price; P/L = market value − cost; ROI null nếu giá vốn 0. Giá do người dùng nhập, không có feed thị trường. Các khoản vay và đầu tư ngầm dùng VND theo schema gốc.
 - Net worth: giữ `total_net_worth = total_assets - total_debt` (dư nợ theo principal khoản ACTIVE vì chưa có payment ledger). Chỉ cộng tài sản VND, trả số tài sản ngoại tệ bị loại; `investment_value` riêng để tránh đếm trùng với assets. Không tự chuyển đổi ngoại tệ.
 - `asset_history` ghi snapshot ban đầu và khi giá trị thay đổi, không suy diễn dữ liệu lịch sử chưa có; giao dịch atomic. Concurrency token current_value bảo vệ xung đột định giá; không phải cơ chế khóa toàn bộ field.
-
-## 6. Trạng thái kiểm tra
-
-Mã nguồn và cấu hình được kiểm tra tĩnh; không có SDK/Docker/MySQL trong môi trường tạo ZIP nên chưa xác nhận compile, runtime, NuGet restore hoặc test C# thực tế. Chạy các lệnh trên và test Postman trước khi merge. Các test tự động không thay thế kiểm thử tích hợp toàn nhóm. Midterm gốc có merge conflict và không được sửa trong bản nâng cấp này.
