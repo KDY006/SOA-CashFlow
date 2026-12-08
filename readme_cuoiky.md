@@ -3,6 +3,7 @@
 > **Tài liệu này dành riêng cho phiên bản Cuối kỳ (`docker-compose.final.yml` / `docker-compose.yml` & thư mục `*/final/`)** — toàn bộ 6 Microservices và API Gateway được nâng cấp hoàn chỉnh lên **Frameworks chuẩn công nghiệp** cho từng ngôn ngữ, bổ sung **Healthcheck hạ tầng**, **Quy trình xác thực OTP**, **Socket.io + SSE + Redis Pub/Sub**, **Distributed Tracing (`X-Request-Id`)**, **Rate Limiting** và **Concurrency/Idempotency**.
 >
 > 👉 Bạn muốn chạy phiên bản **Giữa kỳ (100% Native Code)**? Xem **[readme_giuaky.md](readme_giuaky.md)**.  
+> 👉 Báo cáo & sơ đồ Cuối kỳ: **[PDF](docs/reports/BaoCaoCuoiKy.pdf)** | **[Word](docs/reports/BaoCaoCuoiKy.docx)** | Sơ đồ chuẩn tại [`docs/diagrams/`](docs/diagrams/final-01-architecture-and-deployment.md).  
 > 👉 Quay về trang tổng quan dự án: **[README.md](README.md)**.
 
 ---
@@ -178,7 +179,7 @@ mvn spring-boot:run
 ```powershell
 cd services/transaction-service/final
 composer install
-# Đảm bảo đã tạo database `transaction_final_db` trên MySQL và cấu hình file .env
+# Đảm bảo đã tạo database `transaction_final_db` trên MySQL; .env.example mặc định sqlite nên cần giữ nguyên các biến $env:DB_* bên dưới (hoặc sửa trong .env)
 Copy-Item .env.example .env -ErrorAction SilentlyContinue
 $env:DB_CONNECTION="mysql"; $env:DB_HOST="127.0.0.1"; $env:DB_PORT="3306"; $env:DB_DATABASE="transaction_final_db"; $env:DB_USERNAME="root"; $env:DB_PASSWORD="root_password"
 $env:NOTIFICATION_SERVICE_URL="http://127.0.0.1:8086"
@@ -301,7 +302,15 @@ Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/notifications/otp
   -ContentType "application/json" `
   -Body "{`"userId`":1,`"transactionId`":105,`"otp`":`"$code`"}" | ConvertTo-Json -Depth 4
 
-# Bước 3 (Chứng minh chống Replay Attack): Gửi lại đúng mã OTP vừa dùng -> Hệ thống từ chối (400 Bad Request)
+# Bước 3 (Chứng minh chống Replay Attack): Gửi lại đúng mã OTP vừa dùng -> Hệ thống từ chối (HTTP 400 OTP_NOT_FOUND)
+try {
+  Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/notifications/otp/verify" `
+    -Headers @{ Authorization = "Bearer $token" } `
+    -ContentType "application/json" `
+    -Body "{`"userId`":1,`"transactionId`":105,`"otp`":`"$code`"}"
+} catch {
+  $_.Exception.Response.StatusCode
+}
 ```
 
 ### 8.4. Demo Xử lý Concurrency & Idempotency (Go Loadtest)
@@ -313,19 +322,23 @@ go run ./tools/loadtest -url http://localhost:8085 -account 1 -n 200 -dup 3 -c 5
 
 ### 8.5. Chạy Bộ Kiểm thử Tự động (Automated Tests)
 ```powershell
-# 1. Newman / Postman CLI (33 requests xuyên suốt qua Gateway :8080)
+# 1. Newman / Postman CLI:
+# - Bộ API chung 6 services qua Gateway :8080 (33 requests):
 newman run docs/api-docs/Postman_Collection_All_Services.json -e docs/api-docs/Postman_Environment.json --color on
+# - Bộ API nâng cao của Asset Service Final (:8083, gồm /valuation, /history, /schedule, /status, /summary — 33 requests):
+newman run services/asset-service/final/docs/Asset-Final.postman_collection.json --color on
+# *(Quy trình OTP và /health/services bản Cuối kỳ kiểm thử trực tiếp theo Mục 4 Bước 3 & Mục 8.3 ở trên).*
 
 # 2. Stress test bằng k6
 k6 run scripts/concurrency-test-k6.js
 
 # 3. Unit & Integration Tests riêng của từng Framework (khi cài đủ SDK trên máy)
-# - Java Spring Boot (JUnit 5 + Mockito + MockMvc):
+# - Java Spring Boot (JUnit 5 + Mockito + MockMvc — 18 test runs):
 mvn -f services/auth-service/final/pom.xml test
-# - PHP Laravel (PHPUnit):
+# - PHP Laravel (PHPUnit — 5 test methods):
 php services/transaction-service/final/artisan test
-# - Go Gin + GORM (race detector):
-cd services/integration-service/final; go test -race ./...
+# - Go Gin + GORM (race detector — 8 tests):
+Push-Location services/integration-service/final; go test -race ./...; Pop-Location
 ```
 
 ---

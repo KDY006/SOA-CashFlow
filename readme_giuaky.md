@@ -3,6 +3,7 @@
 > **Tài liệu này dành riêng cho phiên bản Giữa kỳ (`docker-compose.midterm.yml` & thư mục `*/midterm/`)** — toàn bộ 6 Microservices và API Gateway được xây dựng **thuần bằng thư viện chuẩn (Zero-Framework / Native Code)** của 6 ngôn ngữ độc lập.
 >
 > 👉 Bạn muốn chạy phiên bản nâng cấp **Cuối kỳ (Full Frameworks)**? Xem **[readme_cuoiky.md](readme_cuoiky.md)**.  
+> 👉 Báo cáo & sơ đồ Giữa kỳ: **[PDF](docs/reports/BaoCaoGiuaKy.pdf)** | **[Word](docs/reports/BaoCaoGiuaKy.docx)** | Sơ đồ chuẩn tại [`docs/diagrams/`](docs/diagrams/01-architecture-and-deployment.md).  
 > 👉 Quay về trang tổng quan dự án: **[README.md](README.md)**.
 
 ---

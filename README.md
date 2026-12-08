@@ -14,7 +14,7 @@ Vui lòng chọn đúng hướng dẫn theo giai đoạn bạn muốn chạy và
 - 📘 **[readme_giuaky.md](readme_giuaky.md)** — Hướng dẫn chi tiết **Bản Giữa kỳ (Midterm — 100% Native Code)** (`docker-compose.midterm.yml`, chạy Local `start-services.ps1`, Hybrid, thủ công từng Terminal, kiểm thử & xem CSDL).
 - 🚀 **[readme_cuoiky.md](readme_cuoiky.md)** — Hướng dẫn chi tiết **Bản Cuối kỳ (Final — Full Frameworks)** (`docker-compose.final.yml` / `docker-compose.yml`, Spring Boot 3.5, Laravel 12, ASP.NET Core 8, FastAPI, Go Gin, Express + Socket.io + OTP, demo Concurrency & OTP).
 
-Báo cáo Giữa kỳ ([Markdown](docs/reports/Bao-Cao-Giua-Ky.md), [Word](docs/reports/Bao_Cao_SOA_Gki.docx)) và Cuối kỳ ([Markdown](docs/reports/Bao-Cao-Cuoi-Ky.md), [Word](docs/reports/Bao_cao_SOA_ck.docx)) nằm trong [`docs/reports/`](docs/reports/).
+Báo cáo Giữa kỳ ([Word](docs/reports/BaoCaoGiuaKy.docx), [PDF](docs/reports/BaoCaoGiuaKy.pdf)) và Cuối kỳ ([Word](docs/reports/BaoCaoCuoiKy.docx), [PDF](docs/reports/BaoCaoCuoiKy.pdf)) nằm trong [`docs/reports/`](docs/reports/).
 
 ---
 
@@ -121,12 +121,11 @@ SOA-CashFlow/
 ├── frontend/                           # Web Client PHP giao diện iBanking (Port 3000)
 ├── docs/
 │   ├── api-docs/                       # Postman Collection & Environment JSON
-│   ├── diagrams/                       # Sơ đồ kiến trúc, ERD, Use Case
-│   └── reports/                        # Tài liệu báo cáo & slide
+│   ├── diagrams/                       # Sơ đồ chuẩn Mermaid & PlantUML (01..05, final-01..05)
+│   └── reports/                        # Báo cáo Giữa kỳ & Cuối kỳ (.docx, .pdf)
 ├── scripts/
 │   ├── concurrency-test-k6.js          # Script kiểm thử tải k6
-│   ├── seed-data.sql                   # Dữ liệu mẫu tổng hợp
-│   └── verify_docs.py                 # Kiểm tra tài liệu và sơ đồ
+│   └── seed-data.sql                   # Dữ liệu mẫu tổng hợp
 │
 ├── docker-compose.midterm.yml          # Docker Compose Giữa kỳ (13 containers - Native)
 ├── docker-compose.final.yml            # Docker Compose Cuối kỳ (13 containers - Frameworks)
@@ -155,7 +154,7 @@ SOA-CashFlow/
 
 > Lưu ý: Bản Giữa kỳ và Bản Cuối kỳ dùng chung dải cổng `8080–8086`, nên chỉ chạy **1 phiên bản tại một thời điểm** (dừng bản này trước khi bật bản kia).
 
-Compose có sẵn giá trị mặc định để chạy demo. Để đổi cổng hoặc cấu hình, đặt các biến được liệt kê trong file Compose tương ứng qua môi trường shell hoặc `.env` ở thư mục gốc. Mẫu `.env.example` trong từng service dành cho hướng dẫn chạy local của service đó.
+Compose có sẵn giá trị mặc định để chạy demo. Để đổi cổng hoặc cấu hình, đặt các biến được liệt kê trong file Compose tương ứng qua môi trường shell hoặc `.env` ở thư mục gốc. Các file `.env.example` (trong `services/auth-service/final/` và `services/transaction-service/final/`) dùng tham khảo khi chạy local từng service.
 
 ### Chạy bản Cuối kỳ (Full Frameworks — Mặc định)
 ```powershell
@@ -188,11 +187,15 @@ powershell -ExecutionPolicy Bypass -File start-services.ps1
 
 - **Web iBanking:** [http://localhost:3000](http://localhost:3000) — Trải nghiệm đầy đủ Đăng nhập, Thu/Chi, Ngân sách, Tài sản/Vay, Đồng bộ Ngân hàng, Phân tích Dòng tiền, Thông báo Realtime.
 - **Swagger UI tập trung tại Gateway:** [http://localhost:8080/docs](http://localhost:8080/docs) (hoặc `/docs/auth`, `/docs/transaction`, `/docs/asset`, `/docs/analytics`, `/docs/integration`, `/docs/notification`).
-- **Newman / Postman CLI (33 requests tự động):**
+- **Newman / Postman CLI:**
   ```powershell
   npm install -g newman newman-reporter-htmlextra
+  # Bộ API chung 6 services (33 requests):
   newman run docs/api-docs/Postman_Collection_All_Services.json -e docs/api-docs/Postman_Environment.json --color on
+  # Bộ API mở rộng bản Cuối kỳ của Asset Service (33 requests):
+  newman run services/asset-service/final/docs/Asset-Final.postman_collection.json --color on
   ```
+- **Unit / Integration Tests theo Framework (Bản Cuối kỳ):** `mvn -f services/auth-service/final/pom.xml test`, `php services/transaction-service/final/artisan test`, `cd services/integration-service/final; go test -race ./...`.
 - **Kiểm thử tải & Concurrency:**
   ```powershell
   # Go loadtest (200 giao dịch x 3 lần lặp retry, 50 worker song song):
@@ -234,8 +237,8 @@ Mọi request từ Frontend và Client đều gửi qua **API Gateway cổng `80
 | `GET` / `POST` / `PUT` / `DELETE` | `/api/transactions` | Transaction Service | ✅ Có | CRUD giao dịch thu/chi & tự động kiểm tra vượt ngân sách |
 | `GET` / `POST` / `PUT` / `DELETE` | `/api/budgets` | Transaction Service | ✅ Có | Quản lý hạn mức ngân sách theo danh mục & kỳ |
 | `GET` / `POST` / `PUT` / `DELETE` | `/api/assets`, `/api/loans`, `/api/investments` | Asset Service | ✅ Có | Quản lý tài sản, khoản vay, đầu tư và tổng tài sản ròng |
-| `GET` | `/api/analytics/summary`, `/trend`, `/anomalies` | Analytics Service | ✅ Có | Phân tích thu chi, xu hướng dòng tiền & cảnh báo bất thường |
-| `POST` | `/api/integrations/link-account`, `/sync`, `/webhook` | Integration Service | ✅ Có* | Liên kết ngân hàng, đồng bộ giao dịch & xử lý webhook đồng thời |
+| `GET` | `/api/analytics/summary`, `/trends`, `/anomalies` | Analytics Service | ✅ Có | Phân tích thu chi, xu hướng dòng tiền & cảnh báo bất thường |
+| `GET` / `POST` | `/api/integrations/accounts`, `/sync-rates`, `/webhooks/banking` | Integration Service | ✅ Có* | Liên kết ngân hàng, đồng bộ tỷ giá & xử lý webhook đồng thời (*`/rates`, `/webhooks/banking` là public) |
 | `GET` | `/api/integrations/rates` | Integration Service | ❌ Không | Tra cứu tỷ giá ngoại tệ hiện hành |
 | `GET` | `/api/notifications/stream` | Notification Serv. | ✅ Có | Luồng Server-Sent Events (SSE) thời gian thực |
 | `POST` | `/api/notifications/send` | Notification Serv. | ✅ Có | Gửi thông báo qua SSE / Socket.io / Redis Pub/Sub |
